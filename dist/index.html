@@ -4,63 +4,124 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Security Letter — тренажёр почты</title>
+  <meta name="description" content="Бесплатный тренажёр распознавания фишинга: учебные письма, разбор признаков и практика без регистрации и рассылок.">
+  <meta name="referrer" content="no-referrer">
+  <title>Security Letter — практика без риска</title>
   <link rel="stylesheet" href="style.css">
+  <script src="cards.js" defer></script>
+  <script src="training.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">К содержимому</a>
   <header class="shell top">
-    <div class="brand"><span class="mark" aria-hidden="true">✓</span> Security Letter</div>
-    <button id="settings-button" class="quiet" type="button">Настройки ИИ</button>
+    <button id="brand-button" class="brand" type="button" aria-label="Security Letter, к выбору тренировки">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6l-8-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 11.5 2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>Security Letter<span class="brand-caption">Практика без риска</span></span>
+    </button>
+    <button class="button button-quiet" type="button" data-open-rules>Памятка</button>
   </header>
-  <main class="shell">
-    <section class="intro">
-      <p class="subtitle">Тренажёр безопасности почты</p>
-      <h1>Проверьте письмо</h1>
-      <p>Потренируйтесь замечать подозрительные детали в рабочей почте.</p>
-    </section>
-    <div id="exercise">
-      <div class="step"><span id="step"></span><progress id="progress" max="3" value="1" aria-labelledby="step"></progress></div>
-      <div class="columns">
-        <article class="card mail" aria-labelledby="subject">
-          <p class="tag">Учебная карточка</p>
-          <h2 id="subject"></h2>
-          <dl id="message"></dl>
-          <div class="mail-body" id="mail-body"></div>
-        </article>
-        <form class="card" id="answers">
-          <fieldset id="fieldset">
-            <legend id="question" tabindex="-1">Что требует проверки?</legend>
-            <p class="hint" id="hint">Отметьте все подходящие признаки.</p>
-            <div id="options"></div>
+
+  <main id="main" class="shell" tabindex="-1">
+    <noscript><p class="load-error">Для тренировки включите JavaScript. Приложение работает локально и не отправляет ваши ответы.</p></noscript>
+    <p id="load-error" class="load-error" role="alert" hidden></p>
+
+    <div id="home">
+      <section class="hero" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Тренажёр безопасности почты</p>
+          <h1 id="home-title" tabindex="-1">Фишинг выдают<br><span>детали.</span></h1>
+          <p class="lead">Научитесь замечать их в рабочей почте.<br class="desktop-break"> Читайте письма, проверяйте признаки и разбирайте ошибки без риска для компании.</p>
+          <div class="hero-facts" aria-label="О тренажёре">
+            <span><strong id="card-count">24</strong> <span id="card-count-label">сценария</span></span>
+            <span><strong id="topic-count">6</strong> тем</span>
+            <span>Без регистрации</span>
+          </div>
+        </div>
+        <aside class="habit-card" aria-label="Главная привычка">
+          <span class="habit-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="10" width="30" height="22" rx="4" stroke="currentColor" stroke-width="1.6"/><path d="m6 12 14 11 14-11" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="31" cy="10" r="7" fill="#c8f18b"/><path d="m28 10 2 2 4-4" stroke="#163f35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <p class="habit-label">Перед действием — пауза</p>
+          <h2>Проверьте адрес.<br>И саму просьбу.</h2>
+          <p>Даже знакомый адрес не отменяет проверку неожиданной просьбы.</p>
+          <div class="habit-bottom"><span aria-hidden="true">✓</span> Практикуем на вымышленных письмах</div>
+        </aside>
+      </section>
+
+      <section class="training-picker" aria-labelledby="picker-title">
+        <div class="section-heading"><div><p class="eyebrow">Ваша следующая привычка</p><h2 id="picker-title">Начните с небольшой тренировки</h2></div><span class="section-note">Без таймера и спешки</span></div>
+        <form id="start-form">
+          <fieldset class="mode-fieldset">
+            <legend class="sr-only">Выберите режим тренировки</legend>
+            <div class="mode-grid">
+              <label class="mode-card"><input type="radio" name="mode" value="quick" checked><span class="mode-content"><span class="mode-tag">Для начала</span><strong>Короткая практика</strong><span>8 писем из разных тем.<br>Небольшой шаг к уверенному решению.</span></span></label>
+              <label class="mode-card"><input type="radio" name="mode" value="full"><span class="mode-content"><span class="mode-tag">Все сценарии</span><strong>Полная тренировка</strong><span><span id="full-description">24 письма</span>: от простых просьб<br>до менее очевидных уловок.</span></span></label>
+              <label class="mode-card"><input type="radio" name="mode" value="topic"><span class="mode-content"><span class="mode-tag">Точечная практика</span><strong>Одна тема</strong><span>Потренируйте то, с чем<br>чаще сталкиваетесь на работе.</span></span></label>
+            </div>
           </fieldset>
-          <p id="error" class="error" role="status" hidden></p>
-          <button id="check" class="primary" type="submit">Проверить ответ</button>
+          <div id="topic-picker" class="topic-picker" hidden><label for="topic">Тема тренировки</label><select id="topic" name="topic"></select><p id="topic-description" class="muted"></p></div>
+          <div class="start-row"><button id="start" class="button button-primary" type="submit">Начать тренировку</button><p id="start-note" class="muted">8 писем · с объяснением каждого ответа</p></div>
+        </form>
+      </section>
+
+      <section class="how-section" aria-labelledby="how-title">
+        <h2 id="how-title">Ошибаться здесь — полезно</h2>
+        <div class="how-grid">
+          <div><span class="small-icon" aria-hidden="true">01</span><h3>Прочитайте письмо</h3><p>Сверьте адрес, просьбу и известный вам рабочий контекст.</p></div>
+          <div><span class="small-icon" aria-hidden="true">02</span><h3>Отметьте признаки</h3><p>Выберите всё, что требует проверки. Встречаются и обычные письма.</p></div>
+          <div><span class="small-icon" aria-hidden="true">03</span><h3>Разберите решение</h3><p>Узнайте причину каждого ответа и повторите сложные карточки.</p></div>
+        </div>
+      </section>
+    </div>
+
+    <section id="exercise" class="exercise" aria-labelledby="exercise-title" hidden>
+      <div class="exercise-heading"><div><p id="session-label" class="eyebrow">Короткая практика</p><h1 id="exercise-title" class="page-title" tabindex="-1">Проверьте письмо</h1></div><button id="exit-button" class="button button-quiet" type="button">Завершить</button></div>
+      <div class="progress-row"><span id="step"></span><progress id="progress" max="8" value="1" aria-labelledby="step"></progress><span id="card-topic" class="topic-label"></span><span id="card-difficulty" class="difficulty-label"></span></div>
+      <div class="exercise-columns">
+        <article class="card mail" aria-labelledby="subject">
+          <div class="mail-topline"><span class="eyebrow">Учебное письмо</span><span class="mail-decoration" aria-hidden="true">···</span></div>
+          <h2 id="subject"></h2>
+          <dl class="message-fields"><dt>От кого</dt><dd><strong id="sender-name"></strong><span id="sender-address" class="address"></span></dd><dt>Кому</dt><dd id="recipient"></dd></dl>
+          <div class="mail-body" id="mail-body"></div>
+          <div id="mail-links" class="mail-links" hidden></div>
+          <div id="mail-attachments" class="mail-attachments" hidden></div>
+          <p class="mail-footnote">Ссылки и вложения показаны для анализа и не открываются.</p>
+          <aside class="context-box" aria-labelledby="context-title"><h3 id="context-title">Что вам известно заранее</h3><p id="context"></p></aside>
+        </article>
+        <form class="card answers" id="answers" novalidate>
+          <fieldset id="fieldset"><legend id="question" tabindex="-1">Что требует проверки?</legend><p class="hint" id="hint">Отметьте все подходящие признаки. Если явных признаков нет, выберите последний вариант.</p><div id="options" aria-describedby="hint"></div></fieldset>
+          <p id="error" class="error" role="alert" hidden></p>
+          <button id="check" class="button button-primary" type="submit">Проверить ответ</button>
+          <p id="scoring-note" class="scoring-note">Точный ответ — все верные признаки без лишних отметок.</p>
         </form>
       </div>
       <section id="feedback" class="card feedback" aria-labelledby="feedback-title" hidden>
-        <h2 id="feedback-title" tabindex="-1"></h2>
-        <ul id="explanations"></ul>
-        <p id="advice"></p>
-        <button id="next" class="primary" type="button"></button>
+        <div class="feedback-heading"><span id="feedback-symbol" class="feedback-symbol" aria-hidden="true"></span><div><p id="feedback-kicker" class="eyebrow"></p><h2 id="feedback-title" tabindex="-1"></h2></div></div>
+        <ul id="explanations" class="explanations"></ul>
+        <div class="advice-box"><h3>Безопасный следующий шаг</h3><p id="advice"></p></div>
+        <div class="feedback-actions"><button id="next" class="button button-primary" type="button">Следующее письмо</button><span id="feedback-progress" class="muted"></span></div>
       </section>
-    </div>
-    <section id="summary" class="card summary" aria-labelledby="result" hidden>
-      <h2 id="result" tabindex="-1">Тренировка завершена</h2>
-      <p id="score" class="score"></p>
-      <p>Карточек, в которых вы точно определили все признаки.</p>
-      <button id="restart" class="primary" type="button">Пройти ещё раз</button>
     </section>
-    <footer>Учебные данные · Без рассылок · Без регистрации</footer>
+
+    <section id="summary" class="summary" aria-labelledby="result" hidden>
+      <p id="summary-label" class="eyebrow">Практика завершена</p>
+      <h1 id="result" class="page-title" tabindex="-1">Вы стали внимательнее к деталям</h1>
+      <p id="summary-message" class="lead"></p>
+      <div class="result-grid"><div class="score-card"><span class="eyebrow">Точных ответов</span><p id="score" class="score"></p><p id="score-description"></p></div><div class="card topic-results"><h2>Как получилось по темам</h2><div id="topic-results"></div></div></div>
+      <div class="summary-actions"><button id="retry-errors" class="button button-primary" type="button">Повторить ошибки</button><button id="restart" class="button button-secondary" type="button">Повторить этот набор</button><button id="back-home" class="button button-quiet" type="button">Выбрать тренировку</button></div>
+      <section id="review-section" class="review-section" aria-labelledby="review-title"><div class="section-heading"><div><p class="eyebrow">Закрепим главное</p><h2 id="review-title">К чему стоит вернуться</h2></div></div><div id="review-list"></div></section>
+      <div class="summary-tip"><strong>Не уверены в настоящем письме?</strong><p>Остановитесь и проверьте просьбу через известный контакт. Тренировка помогает замечать признаки, но не гарантирует распознавание любой атаки.</p><button class="text-button" type="button" data-open-rules>Открыть памятку</button></div>
+    </section>
+
+    <footer><span>Security Letter <span class="footer-divider">/</span> Команда 50 · KIB-51</span><span>Без рассылок, регистрации и передачи ответов</span></footer>
   </main>
-  <dialog id="settings" aria-labelledby="settings-title">
-    <form method="dialog">
-      <h2 id="settings-title">Настройки ИИ</h2>
-      <p>Провайдер пока не выбран. Тренажёр использует готовые карточки.</p>
-      <label for="api-key">Ключ API</label>
-      <input id="api-key" type="password" disabled placeholder="Появится после подключения" autocomplete="off">
-      <button class="primary">Закрыть</button>
-    </form>
+
+  <dialog id="rules" aria-labelledby="rules-title">
+    <div class="dialog-heading"><div><p class="eyebrow">Сохраните привычку</p><h2 id="rules-title">Пауза перед действием</h2></div><button class="icon-button" type="button" data-close-rules aria-label="Закрыть памятку">×</button></div>
+    <ol class="rules-list"><li><strong>Сверьте полный адрес.</strong><p>Имя отправителя и подпись ссылки можно подделать. HTTPS шифрует соединение, но не доказывает подлинность сайта.</p></li><li><strong>Не передавайте секреты.</strong><p>Пароли, одноразовые и резервные коды не сообщают в ответном письме. Не подтверждайте вход, который вы не начинали.</p></li><li><strong>Заметьте смену правил.</strong><p>Новые реквизиты, секретный платёж, передача базы и широкие права приложению требуют отдельной проверки.</p></li><li><strong>Не обходите защиту.</strong><p>Не включайте макросы и не отключайте антивирус по просьбе из неожиданного письма.</p></li><li><strong>Проверьте другим способом.</strong><p>Откройте привычный сервис сами или свяжитесь с человеком через справочник. Знакомая цепочка писем тоже может быть скомпрометирована.</p></li></ol>
+    <div class="dialog-note"><strong>Если уже выполнили просьбу</strong><p>Сразу сообщите внутренней поддержке, что именно произошло. Не продолжайте действия по инструкции отправителя; следуйте процессу компании.</p></div>
+    <button class="button button-primary" type="button" data-close-rules>Вернуться к практике</button>
   </dialog>
+
+  <dialog id="exit-dialog" aria-labelledby="exit-title" aria-describedby="exit-description"><p class="eyebrow">Тренировка ещё идёт</p><h2 id="exit-title">Вернуться к выбору?</h2><p id="exit-description">Ответы этой тренировки будут сброшены. Можно продолжить с текущего письма.</p><div class="dialog-actions"><button id="continue-training" class="button button-primary" type="button">Продолжить</button><button id="confirm-exit" class="button button-quiet" type="button">Вернуться к выбору</button></div></dialog>
 </body>
 </html>
